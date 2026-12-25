@@ -20,7 +20,7 @@ custom_components/media_time_guard/
 ├── config_flow.py     # 4-step config flow + mirrored options flow
 ├── coordinator.py     # PersonGuard: ALL runtime logic (the heart)
 ├── entity.py          # shared CoordinatorEntity base + DeviceInfo
-├── sensor.py          # sensor.media_time_<person>_remaining
+├── sensor.py          # sensor.media_time_<person>_remaining / _used / _status
 ├── switch.py          # switch.media_time_<person>_suspend_today
 ├── number.py          # number.media_time_<person>_extend (absolute extra minutes)
 ├── button.py          # button.media_time_<person>_extend_15 / _extend_30
@@ -95,8 +95,10 @@ entry and restore `is_locked` from storage). Then:
 - If **not suspended** and (`effective_budget <= 0` **or** `used >= effective_budget`) →
   set `is_locked = True`. `effective_budget = (weekday_budget + extra_minutes) * 60`.
   A weekday budget of `0` therefore locks immediately at first play.
-- While `is_locked` and not suspended, **all currently playing assigned players are stopped**
-  (`media_player.media_stop`).
+- While `is_locked` and not suspended, **all currently playing assigned players are stopped**.
+  `_stop_players` groups them by the best action they support (`media_stop`, else `media_pause`,
+  else `turn_off`): Home Assistant rejects a whole call if one target lacks the feature. Players
+  supporting none of them raise the repair issue `unstoppable_players`.
 
 Because enforcement runs on *every* state-change event **and** on the periodic poll:
 
@@ -120,6 +122,8 @@ When `warning_enabled`, not locked, not suspended, `not warned_today`, a player 
   configured text the default for `hass.config.language` is used (`const.DEFAULT_TTS_MESSAGES`).
 - **Media:** `media_player.play_media` with the configured `media_content_id` / type on the
   playing players.
+  Sound files (`music`/`audio/*` with a URL or media-source ID) use `announce: true` on players with
+  `MEDIA_ANNOUNCE`, so the current playback resumes afterwards.
 
 ## 7. Reset (`_do_reset`)
 

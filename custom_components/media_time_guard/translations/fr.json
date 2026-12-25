@@ -237,6 +237,19 @@
     "sensor": {
       "remaining": {
         "name": "Temps restant"
+      },
+      "used": {
+        "name": "Utilisé aujourd'hui"
+      },
+      "status": {
+        "name": "État",
+        "state": {
+          "blocked": "Bloqué",
+          "suspended": "Suspendu aujourd'hui",
+          "used_up": "Temps épuisé",
+          "playing": "En lecture",
+          "available": "Temps disponible"
+        }
       }
     },
     "switch": {
@@ -273,6 +286,10 @@
     "missing_entities": {
       "title": "Media Time Guard : entités attribuées manquantes pour {name}",
       "description": "Ces entités sont attribuées à **{name}** mais n'existent plus : {entities}\n\nSi vous avez renommé ou remplacé un lecteur ou un moteur TTS, ouvrez **Paramètres → Appareils et services → Media Time Guard → {name} → Configurer** et sélectionnez les entités actuelles. Les lecteurs manquants ne sont ni comptés ni arrêtés."
+    },
+    "unstoppable_players": {
+      "title": "Media Time Guard : un lecteur de {name} ne peut pas être arrêté",
+      "description": "La limite de temps de **{name}** est sans effet sur ces lecteurs, car ils ne prennent en charge ni l'arrêt, ni la pause, ni l'extinction : {entities}\n\nOuvrez **Paramètres → Appareils et services → Media Time Guard → {name} → Configurer** et attribuez une autre entité du même appareil, s'il y en a une."
     }
   }
 }

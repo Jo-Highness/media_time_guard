@@ -45,6 +45,8 @@ Endre senere via **Konfigurer**-knappen på oppføringen.
 | Entitet | Betydning |
 |---|---|
 | `sensor.media_time_<person>_remaining` | gjenværende minutter i dag |
+| `sensor.media_time_<person>_used` | minutter brukt i dag (med langtidsstatistikk) |
+| `sensor.media_time_<person>_status` | `available`, `playing`, `used_up`, `suspended` eller `blocked` |
 | `switch.media_time_<person>_suspend_today` | sett håndheving på pause i dag (f.eks. syk) |
 | `switch.media_time_<person>_blocked` | block all of the person's speakers until further notice |
 | `number.media_time_<person>_extend` | ekstra minutter i dag (absolutt verdi) |

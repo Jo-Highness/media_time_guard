@@ -49,8 +49,9 @@ Bitte beachten: Das ist ein Komfort-Werkzeug, keine Komplettsperre.
 - Es sieht und stoppt nur die zugeordneten `media_player`-Entitäten. Andere Geräte, Apps, die
   nicht in Home Assistant eingebunden sind, oder Player, die nie `playing` melden (manche
   Fernseher melden nur `on`), werden nicht erfasst.
-- Gestoppt wird mit `media_player.media_stop`; ein Player, der das nicht unterstützt oder
-  offline ist, kann nicht gestoppt werden (Fehler werden geloggt).
+- Player werden gestoppt; kann ein Player das nicht, wird er pausiert, sonst ausgeschaltet.
+  Beherrscht er nichts davon, erscheint ein Reparaturhinweis. Player, die offline sind, können
+  nicht gestoppt werden (Fehler werden geloggt).
 - Wer Zugriff auf die Home-Assistant-Oberfläche hat, kann Extra-Minuten geben oder die
   Kontrolle aussetzen.
 - Stummgeschaltete oder sehr leise Wiedergabe zählt mit, weil der Player `playing` meldet.
@@ -120,6 +121,8 @@ der Namens-Slug zum Zeitpunkt der Einrichtung, z. B. `luke`:
 | Entität | Typ | Zweck |
 |---|---|---|
 | `sensor.media_time_<person>_remaining` | Sensor (Dauer, min) | Restliche Medienminuten heute, mit Attributen (siehe unten). |
+| `sensor.media_time_<person>_used` | Sensor (Dauer, min) | Heute genutzte Medienminuten. Mit Langzeitstatistik: eine Karte *Statistikdiagramm* zeigt die Nutzung je Tag oder Woche. |
+| `sensor.media_time_<person>_status` | Sensor (Auswahl) | Ein Wort für Dashboards und Automationen: `available` (Zeit übrig), `playing` (läuft gerade), `used_up` (aufgebraucht), `suspended` (heute ausgesetzt) oder `blocked` (gesperrt). |
 | `switch.media_time_<person>_suspend_today` | Schalter | **Heute aussetzen** – für den Rest des Tages keine Sperre und kein Stoppen (die Zeit wird weiter gezählt). |
 | `switch.media_time_<person>_blocked` | Schalter | **Gesperrt** – sperrt alle Player dieser Person **bis auf Weiteres**: jede Wiedergabe wird sofort gestoppt, egal wie viel Zeit noch übrig ist. Hat Vorrang vor *Heute aussetzen* und Extra-Minuten, zählt keine Zeit, sendet keine Warnung und übersteht Tagesreset, `reset_person` und Neustarts. Endet nur durch Ausschalten. |
 | `number.media_time_<person>_extend` | Nummer (0–600, Schritt 5, min) | **Extra-Minuten** für heute (absoluter Wert). |
@@ -231,8 +234,8 @@ cards:
 
 **Die Wiedergabe stoppt nicht, obwohl das Budget leer ist.**
 Prüfe, ob die Player des Kindes im Eintrag zugeordnet sind, beim Abspielen `playing` melden
-(siehe *Entwicklerwerkzeuge → Zustände*) und „Stopp“ unterstützen. Schau nach einem
-Reparaturproblem zu fehlenden Entitäten. `0` Minuten bedeutet „den ganzen Tag gesperrt“.
+(siehe *Entwicklerwerkzeuge → Zustände*) und Stopp, Pause oder Ausschalten unterstützen. Schau
+nach einem Reparaturhinweis zu fehlenden Entitäten oder nicht stoppbaren Playern. `0` Minuten bedeutet „den ganzen Tag gesperrt“.
 
 **Es wird gezählt, obwohl nichts zu hören ist.**
 Gezählt wird anhand des Zustands `playing` – stumme Wiedergabe zählt also mit.

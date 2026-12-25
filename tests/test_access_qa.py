@@ -138,6 +138,7 @@ async def test_scene_apply_unblock_by_tablet_refused(hass):
     await hass.async_block_till_done()
     tablet = await _user(hass, "Tablet")
     assert await async_setup_component(hass, "scene", {})
+    await hass.async_block_till_done()  # scene.apply is registered by a platform task
 
     with pytest.raises(Unauthorized):
         await hass.services.async_call(

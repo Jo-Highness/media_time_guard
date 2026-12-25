@@ -23,9 +23,11 @@ from .const import (
     ATTR_LAST_RESET,
     ATTR_PLAYERS,
     ATTR_REMAINING_MINUTES,
+    ATTR_STATUS,
     ATTR_USED_MINUTES,
     ATTR_WARNED_TODAY,
     ATTR_WEEKDAY,
+    STATUS_OPTIONS,
 )
 from .coordinator import PersonGuard
 from .entity import MediaTimeGuardEntity
@@ -38,8 +40,9 @@ async def async_setup_entry(
     entry: MediaTimeGuardConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the remaining-time sensor."""
-    async_add_entities([RemainingSensor(entry.runtime_data)])
+    """Set up the sensors of one person."""
+    guard = entry.runtime_data
+    async_add_entities([RemainingSensor(guard), UsedSensor(guard), StatusSensor(guard)])
 
 
 class RemainingSensor(MediaTimeGuardEntity, SensorEntity):
@@ -77,3 +80,34 @@ class RemainingSensor(MediaTimeGuardEntity, SensorEntity):
             ATTR_LAST_RESET: data.get(ATTR_LAST_RESET),
             ATTR_PLAYERS: data.get(ATTR_PLAYERS),
         }
+
+
+class UsedSensor(MediaTimeGuardEntity, SensorEntity):
+    """Minutes used today; its long-term statistics give usage per day or week."""
+
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_native_unit_of_measurement = UnitOfTime.MINUTES
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_translation_key = "used"
+
+    def __init__(self, coordinator: PersonGuard) -> None:
+        super().__init__(coordinator, "used", Platform.SENSOR, "used")
+
+    @property
+    def native_value(self) -> float | None:
+        return (self.coordinator.data or {}).get(ATTR_USED_MINUTES)
+
+
+class StatusSensor(MediaTimeGuardEntity, SensorEntity):
+    """Why playback is possible or not, in one word."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = STATUS_OPTIONS
+    _attr_translation_key = "status"
+
+    def __init__(self, coordinator: PersonGuard) -> None:
+        super().__init__(coordinator, "status", Platform.SENSOR, "status")
+
+    @property
+    def native_value(self) -> str | None:
+        return (self.coordinator.data or {}).get(ATTR_STATUS)

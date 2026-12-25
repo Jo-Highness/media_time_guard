@@ -45,6 +45,8 @@ Media Time Guard は、ある人物の1日のメディア時間をその人物�
 | エンティティ | 意味 |
 |---|---|
 | `sensor.media_time_<person>_remaining` | 本日の残り分数 |
+| `sensor.media_time_<person>_used` | 本日の使用分数（長期統計あり） |
+| `sensor.media_time_<person>_status` | `available`、`playing`、`used_up`、`suspended`、`blocked` のいずれか |
 | `switch.media_time_<person>_suspend_today` | 本日の強制を一時停止（例: 病気） |
 | `switch.media_time_<person>_blocked` | block all of the person's speakers until further notice |
 | `number.media_time_<person>_extend` | 本日の追加分（絶対値） |

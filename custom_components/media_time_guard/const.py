@@ -64,6 +64,20 @@ EXTRA_MINUTES_STEP = 5
 # --- Player states ---------------------------------------------------------
 STATE_PLAYING = "playing"
 
+# Options of the status sensor (order: precedence, see PersonGuard.status)
+STATUS_BLOCKED = "blocked"
+STATUS_SUSPENDED = "suspended"
+STATUS_USED_UP = "used_up"
+STATUS_PLAYING = "playing"
+STATUS_AVAILABLE = "available"
+STATUS_OPTIONS = [
+    STATUS_BLOCKED,
+    STATUS_SUSPENDED,
+    STATUS_USED_UP,
+    STATUS_PLAYING,
+    STATUS_AVAILABLE,
+]
+
 # --- Timing ----------------------------------------------------------------
 # Periodic poll/checkpoint interval. Keeps the sensor live and acts as a
 # redundant backup for both time accumulation and lock enforcement.
@@ -99,6 +113,7 @@ SIGNAL_UPDATE = f"{DOMAIN}_update"
 ATTR_BUDGET_MINUTES = "budget_minutes"
 ATTR_USED_MINUTES = "used_minutes"
 ATTR_REMAINING_MINUTES = "remaining_minutes"
+ATTR_STATUS = "status"
 ATTR_WEEKDAY = "weekday"
 ATTR_IS_PLAYING = "is_playing"
 ATTR_IS_LOCKED = "is_locked"

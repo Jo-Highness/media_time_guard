@@ -45,6 +45,8 @@ Cámbialo más tarde con el botón **Configurar** de la entrada.
 | Entidad | Significado |
 |---|---|
 | `sensor.media_time_<persona>_remaining` | minutos restantes hoy |
+| `sensor.media_time_<persona>_used` | minutos usados hoy (con estadísticas a largo plazo) |
+| `sensor.media_time_<persona>_status` | `available`, `playing`, `used_up`, `suspended` o `blocked` |
 | `switch.media_time_<persona>_suspend_today` | suspender la aplicación hoy (p. ej. enfermo) |
 | `switch.media_time_<persona>_blocked` | bloquear todos los altavoces de la persona hasta nuevo aviso |
 | `number.media_time_<persona>_extend` | minutos extra hoy (valor absoluto) |

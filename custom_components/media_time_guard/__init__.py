@@ -26,7 +26,12 @@ from .const import (
     SERVICE_SET_BLOCKED,
     SERVICE_SUSPEND_TODAY,
 )
-from .coordinator import PersonGuard, missing_entities_issue_id
+from .coordinator import (
+    PersonGuard,
+    guard_store,
+    missing_entities_issue_id,
+    unstoppable_players_issue_id,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -164,12 +169,15 @@ async def async_unload_entry(hass: HomeAssistant, entry: MediaTimeGuardConfigEnt
     The guard's ``async_shutdown`` (listeners + final save) is registered by
     the coordinator itself via ``entry.async_on_unload``; no manual call here.
     """
+    ir.async_delete_issue(hass, DOMAIN, unstoppable_players_issue_id(entry.entry_id))
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: MediaTimeGuardConfigEntry) -> None:
-    """Clean up the repair issue when a person is removed."""
+    """Clean up repair issues and stored state when a person is removed."""
     ir.async_delete_issue(hass, DOMAIN, missing_entities_issue_id(entry.entry_id))
+    ir.async_delete_issue(hass, DOMAIN, unstoppable_players_issue_id(entry.entry_id))
+    await guard_store(hass, entry.entry_id).async_remove()
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: MediaTimeGuardConfigEntry) -> None:

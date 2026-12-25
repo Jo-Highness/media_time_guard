@@ -45,6 +45,8 @@ Change later via the entry's **Configure** button.
 | Entity | Meaning |
 |---|---|
 | `sensor.media_time_<person>_remaining` | minutes left today |
+| `sensor.media_time_<person>_used` | minutes used today (with long-term statistics) |
+| `sensor.media_time_<person>_status` | `available`, `playing`, `used_up`, `suspended` or `blocked` |
 | `switch.media_time_<person>_suspend_today` | suspend enforcement today (e.g. ill) |
 | `switch.media_time_<person>_blocked` | block all of the person's speakers until further notice |
 | `number.media_time_<person>_extend` | extra minutes today (absolute value) |

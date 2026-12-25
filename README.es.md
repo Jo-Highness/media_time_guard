@@ -49,8 +49,9 @@ Ten en cuenta que es una herramienta de comodidad, no un bloqueo total:
 - Solo ve y detiene las entidades `media_player` asignadas. Otros dispositivos, apps que no
   están en Home Assistant o reproductores que nunca informan `playing` (algunos televisores solo
   informan `on`) no quedan cubiertos.
-- Para detener se usa `media_player.media_stop`; un reproductor que no lo admite o está
-  desconectado no se puede detener (los fallos se registran).
+- Los reproductores se detienen; si uno no lo admite, se pausa o, en su defecto, se apaga. Si no
+  admite nada de eso, aparece un aviso en Reparaciones. Un reproductor desconectado no se puede
+  detener (los fallos se registran).
 - Cualquiera con acceso a la interfaz de Home Assistant puede dar minutos extra o suspender el control.
 - La reproducción silenciada o muy baja también cuenta, porque el reproductor está en `playing`.
 
@@ -120,6 +121,8 @@ slug del nombre en el momento de crear la entrada, p. ej. `luke`:
 | Entidad | Tipo | Propósito |
 |---|---|---|
 | `sensor.media_time_<person>_remaining` | sensor (duración, min) | Minutos restantes hoy, con atributos (ver abajo). |
+| `sensor.media_time_<person>_used` | sensor (duración, min) | Minutos usados hoy. Con estadísticas a largo plazo: una tarjeta *gráfico de estadísticas* muestra el uso por día o semana. |
+| `sensor.media_time_<person>_status` | sensor (enumeración) | Una palabra para paneles y automatizaciones: `available`, `playing`, `used_up`, `suspended` o `blocked`. |
 | `switch.media_time_<person>_suspend_today` | interruptor | **Suspender hoy** – sin bloqueo ni detención el resto del día (el tiempo se sigue contando). |
 | `switch.media_time_<person>_blocked` | interruptor | **Bloqueado** – bloquea todos los reproductores de esta persona **hasta nuevo aviso**: cualquier reproducción se detiene de inmediato, sin importar el tiempo restante. Tiene prioridad sobre *Suspender hoy* y los minutos extra, no cuenta tiempo, no envía aviso y sobrevive al reinicio diario, a `reset_person` y a los reinicios. Solo termina al apagarlo. |
 | `number.media_time_<person>_extend` | número (0–600, paso 5, min) | **Minutos extra** de hoy (valor absoluto). |
@@ -230,8 +233,8 @@ cards:
 
 **La reproducción no se detiene aunque el presupuesto esté agotado.**
 Comprueba que los reproductores del niño estén asignados en la entrada, que informen `playing`
-al reproducir (ver *Herramientas para desarrolladores → Estados*) y que admitan "detener".
-Busca un problema de reparación sobre entidades que faltan. `0` minutos significa "bloqueado todo el día".
+al reproducir (ver *Herramientas para desarrolladores → Estados*) y que admitan detener,
+pausar o apagar. Busca un aviso en Reparaciones sobre entidades que faltan o reproductores que no se pueden detener. `0` minutos significa "bloqueado todo el día".
 
 **Se cuenta tiempo aunque no se oye nada.**
 El conteo se basa en el estado `playing`, así que la reproducción silenciada también cuenta.

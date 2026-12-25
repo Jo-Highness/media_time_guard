@@ -237,6 +237,19 @@
     "sensor": {
       "remaining": {
         "name": "Tiempo restante"
+      },
+      "used": {
+        "name": "Usado hoy"
+      },
+      "status": {
+        "name": "Estado",
+        "state": {
+          "blocked": "Bloqueado",
+          "suspended": "Suspendido hoy",
+          "used_up": "Tiempo agotado",
+          "playing": "Reproduciendo",
+          "available": "Tiempo disponible"
+        }
       }
     },
     "switch": {
@@ -273,6 +286,10 @@
     "missing_entities": {
       "title": "Media Time Guard: faltan entidades asignadas a {name}",
       "description": "Estas entidades están asignadas a **{name}** pero ya no existen: {entities}\n\nSi has renombrado o sustituido un reproductor o un motor TTS, abre **Ajustes → Dispositivos y servicios → Media Time Guard → {name} → Configurar** y selecciona las entidades actuales. Los reproductores que faltan no se cuentan ni se detienen."
+    },
+    "unstoppable_players": {
+      "title": "Media Time Guard: no se puede detener un reproductor de {name}",
+      "description": "El límite de tiempo de **{name}** no tiene efecto en estos reproductores, porque no admiten detener, pausar ni apagar: {entities}\n\nAbre **Ajustes → Dispositivos y servicios → Media Time Guard → {name} → Configurar** y asigna otra entidad del mismo dispositivo, si la hay."
     }
   }
 }

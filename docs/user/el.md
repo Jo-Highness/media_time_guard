@@ -45,6 +45,8 @@
 | Οντότητα | Σημασία |
 |---|---|
 | `sensor.media_time_<άτομο>_remaining` | υπολειπόμενα λεπτά σήμερα |
+| `sensor.media_time_<άτομο>_used` | λεπτά που χρησιμοποιήθηκαν σήμερα (με μακροπρόθεσμα στατιστικά) |
+| `sensor.media_time_<άτομο>_status` | `available`, `playing`, `used_up`, `suspended` ή `blocked` |
 | `switch.media_time_<άτομο>_suspend_today` | αναστολή επιβολής σήμερα (π.χ. άρρωστο) |
 | `switch.media_time_<άτομο>_blocked` | block all of the person's speakers until further notice |
 | `number.media_time_<άτομο>_extend` | επιπλέον λεπτά σήμερα (απόλυτη τιμή) |

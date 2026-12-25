@@ -45,6 +45,8 @@ Später ändern: Eintrag → **Konfigurieren**.
 | Entität | Bedeutung |
 |---|---|
 | `sensor.media_time_<person>_remaining` | verbleibende Minuten heute |
+| `sensor.media_time_<person>_used` | heute genutzte Minuten (mit Langzeitstatistik) |
+| `sensor.media_time_<person>_status` | `available` (Zeit übrig), `playing` (läuft), `used_up` (aufgebraucht), `suspended` (ausgesetzt), `blocked` (gesperrt) |
 | `switch.media_time_<person>_suspend_today` | Kontrolle heute aussetzen (z. B. krank) |
 | `switch.media_time_<person>_blocked` | alle Boxen der Person bis auf Weiteres sperren |
 | `number.media_time_<person>_extend` | Extra-Minuten heute (absoluter Wert) |

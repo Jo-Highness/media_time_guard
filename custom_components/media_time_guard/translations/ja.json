@@ -237,6 +237,19 @@
     "sensor": {
       "remaining": {
         "name": "残り時間"
+      },
+      "used": {
+        "name": "今日の使用時間"
+      },
+      "status": {
+        "name": "ステータス",
+        "state": {
+          "blocked": "ブロック中",
+          "suspended": "今日は一時停止中",
+          "used_up": "時間切れ",
+          "playing": "再生中",
+          "available": "残り時間あり"
+        }
       }
     },
     "switch": {
@@ -273,6 +286,10 @@
     "missing_entities": {
       "title": "Media Time Guard: {name} に割り当てたエンティティが見つかりません",
       "description": "次のエンティティは **{name}** に割り当てられていますが、存在しません: {entities}\n\nメディアプレーヤーや TTS エンジンの名前を変更または交換した場合は、**設定 → デバイスとサービス → Media Time Guard → {name} → 設定** を開き、現在のエンティティを選択してください。見つからないメディアプレーヤーはカウントも停止もされません。"
+    },
+    "unstoppable_players": {
+      "title": "Media Time Guard: {name} のプレーヤーを停止できません",
+      "description": "次のプレーヤーは停止、一時停止、電源オフのいずれにも対応していないため、**{name}** の時間制限が効きません: {entities}\n\n**設定 → デバイスとサービス → Media Time Guard → {name} → 設定** を開き、同じデバイスの別のエンティティがあれば割り当ててください。"
     }
   }
 }

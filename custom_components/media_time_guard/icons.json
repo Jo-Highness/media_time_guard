@@ -3,6 +3,18 @@
     "sensor": {
       "remaining": {
         "default": "mdi:timer-music-outline"
+      },
+      "used": {
+        "default": "mdi:timer-check-outline"
+      },
+      "status": {
+        "default": "mdi:music-note",
+        "state": {
+          "blocked": "mdi:speaker-off",
+          "suspended": "mdi:account-clock",
+          "used_up": "mdi:timer-off-outline",
+          "playing": "mdi:play-circle-outline"
+        }
       }
     },
     "switch": {

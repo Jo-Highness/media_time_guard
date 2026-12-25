@@ -237,6 +237,19 @@
     "sensor": {
       "remaining": {
         "name": "Restzeit"
+      },
+      "used": {
+        "name": "Heute genutzt"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "blocked": "Gesperrt",
+          "suspended": "Heute ausgesetzt",
+          "used_up": "Zeit aufgebraucht",
+          "playing": "Läuft gerade",
+          "available": "Zeit übrig"
+        }
       }
     },
     "switch": {
@@ -273,6 +286,10 @@
     "missing_entities": {
       "title": "Media Time Guard: zugeordnete Entitäten fehlen bei {name}",
       "description": "Diese Entitäten sind **{name}** zugeordnet, existieren aber nicht mehr: {entities}\n\nWenn du einen Media-Player oder eine TTS-Engine umbenannt oder ersetzt hast, öffne **Einstellungen → Geräte & Dienste → Media Time Guard → {name} → Konfigurieren** und wähle die aktuellen Entitäten. Fehlende Media-Player werden weder gezählt noch gestoppt."
+    },
+    "unstoppable_players": {
+      "title": "Media Time Guard: Player von {name} lässt sich nicht stoppen",
+      "description": "Das Zeitlimit von **{name}** wirkt auf diese Player nicht, weil sie weder Stopp noch Pause noch Ausschalten unterstützen: {entities}\n\nÖffne **Einstellungen → Geräte & Dienste → Media Time Guard → {name} → Konfigurieren** und ordne, falls vorhanden, eine andere Entität desselben Geräts zu."
     }
   }
 }

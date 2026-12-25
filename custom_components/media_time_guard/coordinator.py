@@ -30,7 +30,8 @@ from datetime import date, datetime, time, timedelta
 import logging
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.const import ATTR_ENTITY_ID
+from homeassistant.components.media_player import MediaPlayerEntityFeature
+from homeassistant.const import ATTR_ENTITY_ID, ATTR_SUPPORTED_FEATURES
 from homeassistant.core import Context, Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
@@ -58,6 +59,7 @@ from .const import (
     ATTR_LAST_RESET,
     ATTR_PLAYERS,
     ATTR_REMAINING_MINUTES,
+    ATTR_STATUS,
     ATTR_USED_MINUTES,
     ATTR_WARNED_TODAY,
     ATTR_WEEKDAY,
@@ -80,6 +82,11 @@ from .const import (
     DOMAIN,
     POLL_INTERVAL,
     STATE_PLAYING,
+    STATUS_AVAILABLE,
+    STATUS_BLOCKED,
+    STATUS_PLAYING,
+    STATUS_SUSPENDED,
+    STATUS_USED_UP,
     STORAGE_KEY_PREFIX,
     STORAGE_VERSION,
     WARNING_METHOD_MEDIA,
@@ -94,9 +101,19 @@ _LOGGER = logging.getLogger(__name__)
 
 MP_DOMAIN = "media_player"
 SERVICE_MEDIA_STOP = "media_stop"
+SERVICE_MEDIA_PAUSE = "media_pause"
+SERVICE_TURN_OFF = "turn_off"
 SERVICE_PLAY_MEDIA = "play_media"
 ATTR_MEDIA_CONTENT_ID = "media_content_id"
 ATTR_MEDIA_CONTENT_TYPE = "media_content_type"
+ATTR_MEDIA_ANNOUNCE = "announce"
+
+# How to silence a player, best option first.
+STOP_ACTIONS = (
+    (MediaPlayerEntityFeature.STOP, SERVICE_MEDIA_STOP),
+    (MediaPlayerEntityFeature.PAUSE, SERVICE_MEDIA_PAUSE),
+    (MediaPlayerEntityFeature.TURN_OFF, SERVICE_TURN_OFF),
+)
 
 TTS_DOMAIN = "tts"
 SERVICE_TTS_SPEAK = "speak"
@@ -104,11 +121,17 @@ ATTR_MEDIA_PLAYER_ENTITY_ID = "media_player_entity_id"
 ATTR_MESSAGE = "message"
 
 ISSUE_MISSING_ENTITIES = "missing_entities"
+ISSUE_UNSTOPPABLE_PLAYERS = "unstoppable_players"
 
 
 def missing_entities_issue_id(entry_id: str) -> str:
     """Return the repair issue id used for ``entry_id``."""
     return f"{ISSUE_MISSING_ENTITIES}_{entry_id}"
+
+
+def unstoppable_players_issue_id(entry_id: str) -> str:
+    """Return the repair issue id for players that cannot be stopped."""
+    return f"{ISSUE_UNSTOPPABLE_PLAYERS}_{entry_id}"
 
 
 def _parse_reset_time(value: str) -> time:
@@ -121,6 +144,18 @@ def _parse_reset_time(value: str) -> time:
     except (ValueError, IndexError):
         _LOGGER.warning("Invalid reset_time %r, falling back to midnight", value)
         return time(0, 0, 0)
+
+
+def _is_plain_audio(media_type: str, media_id: str) -> bool:
+    """Return True for a sound file/URL, the only content players can announce."""
+    return (media_type == "music" or media_type.startswith("audio/")) and media_id.startswith(
+        ("http://", "https://", "/", "media-source://")
+    )
+
+
+def guard_store(hass: HomeAssistant, entry_id: str) -> Store:
+    """Return the store holding the runtime state of one person."""
+    return Store(hass, STORAGE_VERSION, f"{STORAGE_KEY_PREFIX}{entry_id}")
 
 
 class PersonGuard(DataUpdateCoordinator[dict]):
@@ -140,7 +175,8 @@ class PersonGuard(DataUpdateCoordinator[dict]):
             name=f"{DOMAIN} {name}",
             update_interval=POLL_INTERVAL,
         )
-        self._store: Store = Store(hass, STORAGE_VERSION, f"{STORAGE_KEY_PREFIX}{entry.entry_id}")
+        self._store: Store = guard_store(hass, entry.entry_id)
+        self._saved: dict | None = None
         self._lock = asyncio.Lock()
         self._unsubs: list = []
 
@@ -160,6 +196,7 @@ class PersonGuard(DataUpdateCoordinator[dict]):
         self._active: bool = False
         self._checkpoint: datetime | None = None
         self._missing_entities: list[str] | None = None
+        self._unstoppable: set[str] = set()
 
     # ------------------------------------------------------------------
     # Config accessors
@@ -373,7 +410,12 @@ class PersonGuard(DataUpdateCoordinator[dict]):
         self._enforce()
         self._rearm_warning()
         self._maybe_warn()
-        self._store.async_delay_save(self._build_storage_data, 1)
+        # Only write when something changed: the poll runs every 20 seconds and
+        # would otherwise wear out SD cards while nothing is playing.
+        storage_data = self._build_storage_data()
+        if storage_data != self._saved:
+            self._saved = storage_data
+            self._store.async_delay_save(self._build_storage_data, 1)
         return self._snapshot()
 
     def _tick(self, now: datetime) -> None:
@@ -420,9 +462,7 @@ class PersonGuard(DataUpdateCoordinator[dict]):
             playing = self._playing_players()
             if playing:
                 _LOGGER.info("%s: blocked, stopping players %s", self.person_name, playing)
-                self._call_service_in_background(
-                    MP_DOMAIN, SERVICE_MEDIA_STOP, {ATTR_ENTITY_ID: playing}
-                )
+                self._stop_players(playing)
             return
 
         if self._is_suspended:
@@ -442,9 +482,63 @@ class PersonGuard(DataUpdateCoordinator[dict]):
             playing = self._playing_players()
             if playing:
                 _LOGGER.info("%s: locked, stopping players %s", self.person_name, playing)
-                self._call_service_in_background(
-                    MP_DOMAIN, SERVICE_MEDIA_STOP, {ATTR_ENTITY_ID: playing}
-                )
+                self._stop_players(playing)
+
+    def _features(self, entity_id: str) -> MediaPlayerEntityFeature:
+        """Return the player's features; one that reports none is assumed to know STOP."""
+        state = self.hass.states.get(entity_id)
+        value = state.attributes.get(ATTR_SUPPORTED_FEATURES) if state else None
+        return MediaPlayerEntityFeature.STOP if value is None else MediaPlayerEntityFeature(value)
+
+    def _stop_players(self, playing: list[str]) -> None:
+        """Silence ``playing`` with whatever each player supports.
+
+        Home Assistant rejects a whole ``media_stop`` call if a single target
+        lacks STOP, so players are grouped by the action they support. Players
+        supporting none of them get a call of their own (it fails and is
+        logged, but no longer keeps the others playing) plus a repair issue.
+        """
+        groups: dict[str, list[str]] = {}
+        unstoppable: list[str] = []
+        for entity_id in playing:
+            features = self._features(entity_id)
+            for feature, service in STOP_ACTIONS:
+                if feature in features:
+                    groups.setdefault(service, []).append(entity_id)
+                    break
+            else:
+                unstoppable.append(entity_id)
+        for service, players in groups.items():
+            self._call_service_in_background(MP_DOMAIN, service, {ATTR_ENTITY_ID: players})
+        for entity_id in unstoppable:
+            self._call_service_in_background(
+                MP_DOMAIN, SERVICE_MEDIA_STOP, {ATTR_ENTITY_ID: [entity_id]}
+            )
+        self._report_unstoppable(playing, unstoppable)
+
+    def _report_unstoppable(self, playing: list[str], unstoppable: list[str]) -> None:
+        """Keep the repair issue for players that ignore the lock up to date."""
+        current = (self._unstoppable - set(playing)) | set(unstoppable)
+        if current == self._unstoppable:
+            return
+        self._unstoppable = current
+        issue_id = unstoppable_players_issue_id(self.config_entry.entry_id)
+        if not current:
+            ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+            return
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            issue_id,
+            is_fixable=False,
+            is_persistent=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key=ISSUE_UNSTOPPABLE_PLAYERS,
+            translation_placeholders={
+                "name": self.person_name,
+                "entities": ", ".join(sorted(current)),
+            },
+        )
 
     def _maybe_warn(self) -> None:
         """Emit the one-time low-time warning when appropriate."""
@@ -481,15 +575,26 @@ class PersonGuard(DataUpdateCoordinator[dict]):
                 _LOGGER.warning("%s: warning media id not configured", self.person_name)
                 return
             media_type = self._config.get(CONF_WARNING_MEDIA_TYPE) or DEFAULT_WARNING_MEDIA_TYPE
-            self._call_service_in_background(
-                MP_DOMAIN,
-                SERVICE_PLAY_MEDIA,
-                {
-                    ATTR_ENTITY_ID: players,
-                    ATTR_MEDIA_CONTENT_ID: media_id,
-                    ATTR_MEDIA_CONTENT_TYPE: media_type,
-                },
-            )
+            # Announce where possible: the sound is mixed in and the audiobook
+            # continues, instead of being replaced by the warning sound.
+            announce = [
+                entity_id
+                for entity_id in players
+                if _is_plain_audio(media_type, media_id)
+                and MediaPlayerEntityFeature.MEDIA_ANNOUNCE in self._features(entity_id)
+            ]
+            replace = [entity_id for entity_id in players if entity_id not in announce]
+            data = {ATTR_MEDIA_CONTENT_ID: media_id, ATTR_MEDIA_CONTENT_TYPE: media_type}
+            if announce:
+                self._call_service_in_background(
+                    MP_DOMAIN,
+                    SERVICE_PLAY_MEDIA,
+                    {ATTR_ENTITY_ID: announce, **data, ATTR_MEDIA_ANNOUNCE: True},
+                )
+            if replace:
+                self._call_service_in_background(
+                    MP_DOMAIN, SERVICE_PLAY_MEDIA, {ATTR_ENTITY_ID: replace, **data}
+                )
             return
 
         # TTS path
@@ -589,6 +694,17 @@ class PersonGuard(DataUpdateCoordinator[dict]):
             },
         )
 
+    @property
+    def status(self) -> str:
+        """Return the one-word status, in order of precedence."""
+        if self._is_blocked:
+            return STATUS_BLOCKED
+        if self._is_suspended:
+            return STATUS_SUSPENDED
+        if self._is_locked:
+            return STATUS_USED_UP
+        return STATUS_PLAYING if self._active else STATUS_AVAILABLE
+
     # ------------------------------------------------------------------
     # Snapshot for entities
     # ------------------------------------------------------------------
@@ -609,6 +725,7 @@ class PersonGuard(DataUpdateCoordinator[dict]):
             ATTR_WARNED_TODAY: self._warned_today,
             ATTR_LAST_RESET: self._last_reset,
             ATTR_PLAYERS: self.players,
+            ATTR_STATUS: self.status,
         }
 
     # ------------------------------------------------------------------

@@ -37,6 +37,8 @@ zeitgesteuertes automatisches Ende der Sperre (bewusst den HA-Automationen über
 - **FR-4 Reset:** konfigurierbare Reset-Uhrzeit (Default 00:00) für die Tageszählung.
 - **FR-5 Entitäten je Person:** `sensor.*_remaining` (verbleibende Minuten heute; Attribute budget/used/
   remaining/weekday/is_playing/is_locked/is_suspended/**is_blocked**/extra_minutes_today/warned_today/last_reset);
+  `sensor.*_used` (heute genutzte Minuten, Langzeitstatistik); `sensor.*_status` (Aufzählung, Vorrang in dieser
+  Reihenfolge: blocked, suspended, used_up, playing, available);
   `switch.*_suspend_today` (Aussetzen); **`switch.*_blocked` (dauerhafte Sperre, Anzeigename DE „Gesperrt“,
   EN „Blocked“, übersetzt)**; `number.*_extend` bzw. Button/Service für Extra-Minuten; optional
   Komfort-Buttons (+15/+30).
@@ -44,7 +46,10 @@ zeitgesteuertes automatisches Ende der Sperre (bewusst den HA-Automationen über
   **`set_blocked(person, blocked: bool)`**; alternativ zu `person` jeweils `config_entry_id` (ab v1.2.0);
   genau eines von beiden ist anzugeben (mit `services.yaml` + Selektoren, übersetzte Fehler).
 - **FR-7 Durchsetzung:** bei aufgebrauchtem Budget Wiedergabe stoppen/sperren; bei `suspend` nur informativ
-  weiterzählen, kein Stoppen.
+  weiterzählen, kein Stoppen. Je Player die beste unterstützte Aktion: Stopp, sonst Pause, sonst Ausschalten.
+  Ein Player ohne passende Aktion darf das Stoppen der übrigen nicht verhindern und wird als Reparaturhinweis gemeldet.
+- **FR-7a Vorwarnton:** Tondateien als Durchsage (announce) abspielen, wenn der Player das kann, damit die laufende
+  Wiedergabe weitergeht; sonst normales Abspielen.
 - **FR-8 Dauerhafte Sperre (ab v1.3.0):**
   - Solange die Sperre aktiv ist, wird **jede Wiedergabe auf allen Playern der Person sofort gestoppt**,
     unabhängig vom Restbudget.

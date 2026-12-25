@@ -237,6 +237,19 @@
     "sensor": {
       "remaining": {
         "name": "Gjenstående tid"
+      },
+      "used": {
+        "name": "Brukt i dag"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "blocked": "Sperret",
+          "suspended": "Satt på pause i dag",
+          "used_up": "Tiden er brukt opp",
+          "playing": "Spiller",
+          "available": "Tid igjen"
+        }
       }
     },
     "switch": {
@@ -273,6 +286,10 @@
     "missing_entities": {
       "title": "Media Time Guard: tilordnede entiteter mangler for {name}",
       "description": "Disse entitetene er tilordnet **{name}**, men finnes ikke lenger: {entities}\n\nHvis du har gitt nytt navn til eller byttet ut en mediespiller eller TTS-motor, åpne **Innstillinger → Enheter og tjenester → Media Time Guard → {name} → Konfigurer** og velg de gjeldende entitetene. Manglende mediespillere blir verken telt eller stoppet."
+    },
+    "unstoppable_players": {
+      "title": "Media Time Guard: spiller for {name} kan ikke stoppes",
+      "description": "Tidsgrensen for **{name}** virker ikke på disse spillerne, fordi de verken støtter stopp, pause eller å slås av: {entities}\n\nÅpne **Innstillinger → Enheter og tjenester → Media Time Guard → {name} → Konfigurer** og tilordne en annen entitet for samme enhet, hvis det finnes en."
     }
   }
 }

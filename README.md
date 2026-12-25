@@ -49,8 +49,9 @@ Keep in mind that this is a convenience tool, not a lock-down:
 - It only sees and stops the `media_player` entities you assign. Other devices, apps that are
   not exposed to Home Assistant, or players that never report `playing` (some TVs only report
   `on`) are not covered.
-- Stopping uses `media_player.media_stop`; a player that doesn't support it, or is offline,
-  can't be stopped (failures are logged).
+- Players are stopped; if a player doesn't support that, it is paused, otherwise turned off.
+  A player that supports none of these is reported as a repair issue. Offline players can't be
+  stopped (failures are logged).
 - Anyone with access to the Home Assistant UI can grant extra minutes or suspend enforcement.
 - Muted or very quiet playback still counts, because the player is `playing`.
 
@@ -119,6 +120,8 @@ slugified name at the time the entry was created, e.g. `luke`:
 | Entity | Type | Purpose |
 |---|---|---|
 | `sensor.media_time_<person>_remaining` | sensor (duration, min) | Remaining media minutes today, with attributes (see below). |
+| `sensor.media_time_<person>_used` | sensor (duration, min) | Media minutes used today. Has long-term statistics, so a *statistics graph* card shows usage per day or week. |
+| `sensor.media_time_<person>_status` | sensor (enum) | One word for dashboards and automations: `available`, `playing`, `used_up`, `suspended` or `blocked`. |
 | `switch.media_time_<person>_suspend_today` | switch | **Suspend today** – no lock and no stopping for the rest of the day (time is still counted). |
 | `switch.media_time_<person>_blocked` | switch | **Blocked** – blocks all players of this person **until further notice**: any playback is stopped right away, regardless of the remaining time. Takes precedence over *Suspend today* and extra minutes, counts no time, sends no warning and survives the daily reset, `reset_person` and restarts. Only switching it off ends it. |
 | `number.media_time_<person>_extend` | number (0–600, step 5, min) | **Extra minutes** for today (absolute value). |
@@ -228,8 +231,8 @@ cards:
 
 **Playback doesn't stop when the budget is empty.**
 Check that the child's players are assigned in the entry, that they report `playing` while
-playing (see *Developer tools → States*) and support "stop". Look for a repair issue about
-missing entities. `0` minutes means "blocked all day".
+playing (see *Developer tools → States*) and support stop, pause or turning off. Look for a repair issue
+about missing entities or players that cannot be stopped. `0` minutes means "blocked all day".
 
 **Time counts although nothing is audible.**
 Counting is based on the `playing` state, so muted playback counts too.

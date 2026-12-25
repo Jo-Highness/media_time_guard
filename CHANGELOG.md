@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `sensor.media_time_<person>_used`: minutes used today, with long-term statistics for a
+  daily or weekly usage chart.
+- `sensor.media_time_<person>_status`: `available`, `playing`, `used_up`, `suspended` or
+  `blocked`, translated for dashboards.
+- Repair issue when an assigned player can neither be stopped nor paused nor turned off.
+
+### Changed
+
+- The warning **sound** is played as an announcement on players that support it, so the
+  audiobook continues afterwards instead of being replaced. Other players behave as before.
+- The state file is only written when something changed, no longer every 20 seconds.
+
+### Fixed
+
+- **If one assigned player did not support "stop", none of the person's players were
+  stopped** – neither by the budget nor by *Blocked*. Players are now stopped independently,
+  falling back to pause and then to turning off.
+- Removing a person also deletes its stored state.
+
 ## [1.4.0] - 2026-11-02
 
 > **Upgrade notes:** nothing changes until you turn the new option on. Open each person's
