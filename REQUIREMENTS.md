@@ -1,9 +1,9 @@
 ---
 service: media_time_guard
 typ: requirements
-version: 1.4
+version: 1.5
 status: current
-stand: 2026-11-02
+stand: 2026-12-25
 quellen: [MDs/sonosbudget.md (Ursprungsauftrag), README.md, ADR 9ba35275 (dauerhafte Sperre), QA-Suite e07cc73c, ADR f1d19c22 (Benutzerprüfung), QA-Suite cdd592b4]
 ---
 
@@ -187,3 +187,4 @@ zeitgesteuertes automatisches Ende der Sperre (bewusst den HA-Automationen über
 | 1.2 | 2026-10-16 | Ungenutzte `person`-Bindung entfernt, `config_entry_id` für Services (Stand Code v1.2.0) |
 | 1.3 | 2026-10-27 | Dauerhafte Sperre je Person (FR-8, Schalter + `set_blocked`, Vorrangregel, Persistenz, A-7..A-12; ADR 9ba35275; Stand Code v1.3.0) |
 | 1.4 | 2026-11-02 | Benutzerprüfung je Person (FR-9, NFR-7, A-13..A-18, Restrisiken a–f; ADR f1d19c22; Stand Code v1.4.0) |
+| 1.5 | 2026-12-25 | Player einzeln stoppen (FR-7), Vorwarnton als Durchsage (FR-7a), Sensoren Nutzung und Status (FR-5; Stand Code v1.5.0) |
